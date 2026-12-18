@@ -1,0 +1,15 @@
+{
+  "base_font": "/path/to/your/base.otf",
+  "ref_font": "/path/to/your/reference.otf",
+  "ref_index": 0,
+  "zi2zi_repo": "/path/to/zi2zi-JiT",
+  "model_dir": "/path/to/zi2zi-JiT/run/lora_ft_cn",
+  "checkpoint": "/path/to/checkpoint.pth",
+  "style_dir": "",
+  "device": "auto",
+  "ai_enabled": false,
+  "ai_provider": "deepseek",
+  "ai_base_url": "https://api.deepseek.com/v1",
+  "ai_model": "deepseek-chat",
+  "ai_api_key": ""
+}

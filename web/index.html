@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1712">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>字形修复局</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="app">
+
+  <section class="screen active" id="intro">
+    <div class="intro-top">
+      <div class="brandmark">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M14 50c6-2 9-7 10-14 1-7 0-13-2-19" />
+          <path d="M26 50c5-3 8-8 9-15 1-6 0-11-2-16" />
+          <path d="M38 49c7-2 11-8 12-16 1-6 0-11-1-15" />
+        </svg>
+      </div>
+      <p class="kicker">GLYPH QUEST · 字体原生阅读</p>
+      <h1>字形修复局</h1>
+      <p class="lede">游戏不告诉你哪里错了。<br>相信自己的眼睛，把可疑的字送去重铸。</p>
+    </div>
+
+    <div class="specimen" aria-hidden="true">
+      <span>永</span><span>和</span><span>九</span><span>年</span><span>春</span>
+      <span>字</span><span>形</span><span>有</span><span>骨</span><span>墨</span>
+    </div>
+
+    <div class="intro-card">
+      <div class="rule-row"><b>1</b><p>文章完全由当前字体渲染，不注入错字，也没有预设答案。</p></div>
+      <div class="rule-row"><b>2</b><p>点击标记可疑字，一次提交整批；模型在后台为每字生成 3 个候选。</p></div>
+      <div class="rule-row"><b>3</b><p>继续阅读下一篇，生成不会阻塞。翻页后查看候选，可切换不同 checkpoint。</p></div>
+      <div class="rule-row"><b>4</b><p>采用后写回工作字体；不满意就重新排队。随时退出并打包全部替换。</p></div>
+    </div>
+
+    <div class="phone-connect" id="phoneConnect" hidden>
+      <img id="phoneQr" alt="手机访问二维码" width="124" height="124">
+      <div><b>手机扫码打开</b><a id="lanLink" href="#" target="_blank" rel="noreferrer"></a><span>手机与电脑连接同一 Wi-Fi；存档保存在运行服务的电脑上。</span></div>
+    </div>
+
+    <section class="saves-panel">
+      <div class="saves-head"><h2>服务器存档</h2><button class="text-btn" id="refreshSavesBtn" type="button">刷新</button></div>
+      <div class="save-list" id="saveList">正在读取存档…</div>
+    </section>
+
+    <div class="intro-actions">
+      <button class="btn primary big" id="startBtn">开始阅读</button>
+      <button class="btn ghost big" id="homeBookBtn">打开 EPUB</button>
+      <input id="homeBookFile" type="file" accept=".epub,application/epub+zip" hidden>
+      <button class="btn ghost small" id="resumeBtn" hidden>继续上一局</button>
+      <button class="btn text-btn" id="introSettingsBtn">模型与 AI 设置</button>
+      <p class="meta-line" id="metaLine">正在读取字体…</p>
+    </div>
+  </section>
+
+  <section class="screen" id="play">
+    <header class="hud">
+      <div class="hud-left">
+        <div class="hud-title" id="hudTitle">第 1 篇</div>
+        <div class="article-source" id="articleSource">内置文章</div>
+      </div>
+      <div class="hud-right">
+        <div class="score-wrap"><div class="score" id="replacedN">0</div><div class="combo">已替换</div></div>
+        <button class="icon-btn" id="soundBtn" aria-label="关闭音效" title="关闭音效">
+          <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.2c1.1 1 1.6 2.2 1.6 3.8s-.5 2.8-1.6 3.8M18.5 5.8c1.8 1.7 2.7 3.7 2.7 6.2s-.9 4.5-2.7 6.2"/></svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" aria-label="设置">
+          <svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8 3.5l-1.8-1 .1-2.1-2-2-2.1.1-1-1.8h-2.4l-1 1.8-2.1-.1-2 2 .1 2.1-1.8 1v2.4l1.8 1-.1 2.1 2 2 2.1-.1 1 1.8h2.4l1-1.8 2.1.1 2-2-.1-2.1 1.8-1V12z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="reader-tools">
+      <label for="fontSize">字号</label>
+      <input type="range" id="fontSize" min="16" max="36" step="1" value="22">
+      <span id="fontSizeValue">22px</span>
+      <button class="queue-chip" id="bookBtn" type="button">TXT / EPUB</button>
+      <button class="queue-chip" id="tocBtn" type="button" hidden>目录</button>
+      <input id="bookFile" type="file" accept=".txt,.epub,text/plain,application/epub+zip" hidden>
+      <button class="queue-chip" id="queueBtn">候选 0 · 生成 0</button>
+    </div>
+
+    <div class="stage">
+      <article class="paper" id="article" aria-label="文章"></article>
+      <div class="scan-hint" id="scanHint">下排灰字为思源宋体对照 · 轻点上排可疑字</div>
+    </div>
+
+    <footer class="dock">
+      <div class="bar"><i id="pbar"></i></div>
+      <div class="dock-row">
+        <button class="btn ghost" id="prevArticleBtn" disabled>上一篇</button>
+        <button class="btn ghost" id="nextArticleBtn">下一篇</button>
+        <div class="counter">已选 <b id="selectedN">0</b> 字</div>
+        <button class="btn primary" id="submitBtn" disabled>发送给模型</button>
+      </div>
+      <div class="dock-row secondary">
+        <button class="btn ghost small" id="repairBtn">生成队列与候选</button>
+        <button class="btn ghost small" id="saveBtn">保存存档</button>
+        <button class="btn exit-btn small" id="exitBtn">退出</button>
+      </div>
+    </footer>
+  </section>
+
+  <section class="screen" id="final">
+    <div class="final-head">
+      <p class="kicker">本局结束</p>
+      <h1>字形已收束</h1>
+      <p class="lede" id="finalLede">所有已经采用的候选都会合并进新字体。</p>
+    </div>
+    <div class="stats" id="finalStats"></div>
+    <div class="pack-result" id="packResult" hidden></div>
+    <div class="intro-actions">
+      <button class="btn primary big" id="againBtn">再来一局</button>
+    </div>
+  </section>
+
+  <div class="overlay" id="bookToc" hidden>
+    <div class="sheet toc-sheet">
+      <div class="sheet-grip"></div>
+      <div class="sheet-head"><div><p class="kicker">电子书</p><h2 id="tocTitle">目录</h2></div><button class="sheet-close" id="tocClose" aria-label="关闭目录">×</button></div>
+      <div class="toc-list" id="tocList"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="repair" hidden>
+    <div class="sheet repair-sheet">
+      <div class="sheet-grip"></div>
+      <div class="sheet-head">
+        <div><p class="kicker">后台生成队列</p><h2>由你决定采用哪个字</h2></div>
+        <div class="repair-count" id="repairCount">0 个就绪</div>
+        <button class="sheet-close" id="repairClose" aria-label="收起">×</button>
+      </div>
+      <div id="repairBody">
+        <div class="target-row">
+          <div class="target-char" id="repairChar">—</div>
+          <div class="target-meta"><div class="target-label">玩家提交的字</div><div class="target-cp" id="repairCp">—</div></div>
+          <div class="target-thumb"><span id="repairBroken" class="broken-glyph">—</span><span class="thumb-label">字体原生</span></div>
+        </div>
+        <div class="model-switch">
+          <label for="repairModel">生成模型</label>
+          <select id="repairModel"></select>
+          <button class="btn ghost small" id="regenerateBtn">切换并重生成</button>
+        </div>
+        <div class="cand-grid three" id="candGrid"></div>
+        <p class="repair-hint" id="repairHint">没有标准答案，请直接比较笔画与结构。</p>
+        <button class="btn ghost wrong-batch" id="wrongBtn">这些都不对，重新插入下一批</button>
+      </div>
+      <div class="job-list" id="jobList"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="settings" hidden>
+    <div class="sheet settings-sheet">
+      <div class="sheet-grip"></div>
+      <div class="sheet-head">
+        <div><p class="kicker">本地与云端</p><h2>模型和文章 AI 设置</h2></div>
+        <button class="sheet-close" id="settingsClose" aria-label="关闭">×</button>
+      </div>
+
+      <section class="settings-section">
+        <h3>zi2zi-JiT 字形模型</h3>
+        <label>仓库目录<input id="setRepo" type="text" spellcheck="false"></label>
+        <label>checkpoint 目录<div class="input-action"><input id="setModelDir" type="text" spellcheck="false"><button id="scanCkptBtn" type="button">读取</button></div></label>
+        <label>默认 checkpoint<select id="setCheckpoint"></select></label>
+        <label>风格训练集目录（可留空）<input id="setStyleDir" type="text" spellcheck="false"></label>
+        <label>计算设备<select id="setDevice"><option value="auto">自动</option><option value="cuda">CUDA</option><option value="cpu">CPU</option></select></label>
+      </section>
+
+      <section class="settings-section">
+        <h3>字体（Base / Ref）</h3>
+        <label>Base 工作字体路径<input id="setBaseFont" type="text" spellcheck="false" placeholder="被修复/替换的字体"></label>
+        <label>Ref 内容参考字体路径<input id="setRefFont" type="text" spellcheck="false" placeholder="规定字形风格的上排参考字体，留空则用 Base"></label>
+        <label>Ref 字样索引<input id="setRefIndex" type="number" min="0" step="1" value="0"></label>
+        <p class="settings-status" id="fontStatus">尚未配置字体，请填写后保存</p>
+      </section>
+
+      <section class="settings-section">
+        <h3>无限文章 AI</h3>
+        <label class="check-row"><input id="setAiEnabled" type="checkbox"> 下一篇优先调用 AI 创作</label>
+        <label>服务提供方<select id="setAiProvider"><option value="deepseek">DeepSeek</option><option value="openai">OpenAI</option><option value="lmstudio">LM Studio（本地）</option><option value="custom">自定义 OpenAI 兼容接口</option></select></label>
+        <label>API Base URL<input id="setAiBase" type="text" spellcheck="false" placeholder="http://127.0.0.1:1234/v1"></label>
+        <label>API Key<input id="setApiKey" type="password" autocomplete="off" placeholder="留空则保留已保存密钥"></label>
+        <label class="check-row"><input id="clearApiKey" type="checkbox"> 清除已保存密钥</label>
+        <label>已发现模型<div class="input-action"><select id="setAiModelSelect"><option value="">点击“获取模型”读取</option></select><button id="fetchModelsBtn" type="button">获取模型</button></div></label>
+        <label>模型名称（可手动修改）<input id="setAiModel" type="text" spellcheck="false"></label>
+        <p class="settings-status" id="aiStatus">LM Studio 启动本地服务后，可直接获取已加载模型名称。</p>
+      </section>
+
+      <button class="btn primary big" id="saveSettingsBtn">保存设置</button>
+    </div>
+  </div>
+
+  <div class="overlay center" id="exitConfirm" hidden>
+    <div class="clear-card">
+      <h2>退出游戏？</h2>
+      <p id="exitSummary">将合并全部已采用字形。</p>
+      <div class="exit-actions">
+        <button class="btn ghost" id="cancelExitBtn">继续游戏</button>
+        <button class="btn ghost" id="quitOnlyBtn">只退出，保留存档</button>
+        <button class="btn primary" id="confirmExitBtn">导出字体并退出</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="loading" id="loading" hidden><i></i><span id="loadingText">正在处理…</span></div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

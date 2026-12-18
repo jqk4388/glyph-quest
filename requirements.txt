@@ -1,0 +1,4 @@
+fonttools>=4.40
+Pillow>=10.0
+numpy>=1.24
+potracer>=0.0.4

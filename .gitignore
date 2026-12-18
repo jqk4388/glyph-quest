@@ -1,0 +1,13 @@
+# 运行时数据（存档、会话、字体、配置）全部放在用户目录 ~/.glyph-quest，
+# 或由 GLQ_DATA_DIR / GLQ_CONFIG 环境变量指定，不入库。
+data/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.screenshots/
+*.otf
+*.ttf
+*.pth
+*.tmp
+.DS_Store
